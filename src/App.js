@@ -58,15 +58,22 @@ const App = () => {
             axios.post(`${API_URL}/verifytoken`, { token: tokenData }).then((response) => {
                 let userData = response.data;
                 if (userData.status === "200") {
-                    cookie.set("verifiedSession", true, { expires: 200 });
+                    const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+                    const cookieOptions = {
+                        expires: 200,
+                        secure: !isLocalhost,
+                        sameSite: "Strict",
+                        path: "/",
+                    };
+                    cookie.set("verifiedSession", true, cookieOptions);
                     // Refresh tenant/admin context cookies from the token payload
                     const d = userData.data || {};
-                    if (d.role) cookie.set("_role", d.role, { expires: 200 });
-                    if (d.companyCode) cookie.set("_companycode", d.companyCode, { expires: 200 });
-                    if (d.companyName) cookie.set("_companyname", d.companyName, { expires: 200 });
-                    if (d.accountStatus) cookie.set("_accountstatus", d.accountStatus, { expires: 200 });
+                    if (d.role) cookie.set("_role", d.role, cookieOptions);
+                    if (d.companyCode) cookie.set("_companycode", d.companyCode, cookieOptions);
+                    if (d.companyName) cookie.set("_companyname", d.companyName, cookieOptions);
+                    if (d.accountStatus) cookie.set("_accountstatus", d.accountStatus, cookieOptions);
                     if (typeof d.aiChatEnabled === "boolean") {
-                        cookie.set("_aichat", d.aiChatEnabled ? "1" : "0", { expires: 200 });
+                        cookie.set("_aichat", d.aiChatEnabled ? "1" : "0", cookieOptions);
                     }
                 } else {
                     logout();

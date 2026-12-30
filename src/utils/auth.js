@@ -18,27 +18,27 @@ export const getUserName = () => {
   return cookie.get('_loginname') || null;
 };
 
-// Get the current logged-in user's email from cookies
 export const getUserEmail = () => {
   return cookie.get('_loginemail') || null;
 };
 
 export const clearCookie = () => {
-  cookie.remove('_rtok');
-  cookie.remove('_loginname');
-  cookie.remove('verifiedSession');
-  cookie.remove('_loginemail');
-  cookie.remove('_companycode');
-  cookie.remove('_companyname');
-  cookie.remove('_accountstatus');
-  cookie.remove('_role');
-  cookie.remove('_aichat');
+  const cookieOptions = { path: '/' };
+  cookie.remove('_rtok', cookieOptions);
+  cookie.remove('_loginname', cookieOptions);
+  cookie.remove('verifiedSession', cookieOptions);
+  cookie.remove('_loginemail', cookieOptions);
+  cookie.remove('_companycode', cookieOptions);
+  cookie.remove('_companyname', cookieOptions);
+  cookie.remove('_accountstatus', cookieOptions);
+  cookie.remove('_role', cookieOptions);
+  cookie.remove('_aichat', cookieOptions);
 }
 
 // Log in the user and set cookies with enhanced options and error handling
 // tenant: { role, companyCode, companyName, aiChatEnabled } (optional)
-export const login = ({ token, age, name, email, tenant, redirectUrl = "/atcportal" }) => {
-  if (!token || !age || !name) {
+export const login = ({ age, name, email, tenant, redirectUrl = "/atcportal" }) => {
+  if (!age || !name) {
     // eslint-disable-next-line no-console
     console.error("Missing required login parameters");
     return;
@@ -47,10 +47,10 @@ export const login = ({ token, age, name, email, tenant, redirectUrl = "/atcport
   const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
   const cookieOptions = {
     expires: age,
-    secure: !isLocalhost, // Allow HTTP on localhost
-    sameSite: 'Lax' // Use Lax for better compatibility with cross-origin requests
+    secure: !isLocalhost,
+    sameSite: 'Strict',
+    path: '/',
   };
-  cookie.set('_rtok', token, cookieOptions);
   cookie.set('_loginname', name, cookieOptions);
   if (email) {
     cookie.set('_loginemail', email, cookieOptions);
@@ -66,13 +66,13 @@ export const login = ({ token, age, name, email, tenant, redirectUrl = "/atcport
   // Session cookie for quick session check (shorter expiry)
   cookie.set('verifiedSession', true, {
     expires: 300,
-    secure: !isLocalhost, // Allow HTTP on localhost
-    sameSite: 'Lax' // Use Lax for better compatibility
+    secure: !isLocalhost,
+    sameSite: 'Strict',
+    path: '/',
   });
   window.location.replace(redirectUrl);
 };
 
-// Log out the user, clear cookies, and redirect (optionally to a custom URL)
 export const logout = (redirectUrl = "/login") => {
   clearCookie();
   window.location.replace(redirectUrl);

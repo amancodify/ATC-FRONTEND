@@ -125,9 +125,8 @@ const AdminLogin = () => {
         headers: { "Content-Type": "application/json" },
       });
       const data = response.data && response.data.data;
-      if (response.data.status === "200" && data && data.token) {
+      if (response.data.status === "200" && data && data.name) {
         login({
-          token: data.token,
           age: data.age,
           name: data.name,
           email: data.email,

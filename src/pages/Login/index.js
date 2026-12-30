@@ -286,16 +286,15 @@ const UserLogin = () => {
           return;
         }
 
-        const { age, token, name, email, role, companyCode, companyName } = fetchedData;
+        const { age, name, email, role, companyCode, companyName } = fetchedData;
 
-        if (!token || !age || !name) {
+        if (!age || !name) {
           setErrMsg(ERROR_MESSAGES.MISSING_DATA);
           setLoading(false);
           return;
         }
 
         login({
-          token,
           age,
           name,
           email,

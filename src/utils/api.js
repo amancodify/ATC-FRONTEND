@@ -11,6 +11,8 @@ import axios from "axios";
 import cookie from "js-cookie";
 import { logout } from "./auth";
 
+axios.defaults.withCredentials = true;
+
 axios.interceptors.request.use((config) => {
   const token = cookie.get("_rtok");
   if (token && !config.headers.Authorization) {
