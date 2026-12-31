@@ -53,38 +53,40 @@ const Shell = () => {
 
 const App = () => {
     useEffect(() => {
-        const tokenData = cookie.get("_rtok");
-        if (tokenData) {
-            axios.post(`${API_URL}/verifytoken`, { token: tokenData }).then((response) => {
-                let userData = response.data;
-                if (userData.status === "200") {
-                    const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-                    const cookieOptions = {
-                        expires: 200,
-                        secure: !isLocalhost,
-                        sameSite: "Strict",
-                        path: "/",
-                    };
-                    cookie.set("verifiedSession", true, cookieOptions);
-                    // Refresh tenant/admin context cookies from the token payload
-                    const d = userData.data || {};
-                    if (d.role) cookie.set("_role", d.role, cookieOptions);
-                    if (d.companyCode) cookie.set("_companycode", d.companyCode, cookieOptions);
-                    if (d.companyName) cookie.set("_companyname", d.companyName, cookieOptions);
-                    if (d.accountStatus) cookie.set("_accountstatus", d.accountStatus, cookieOptions);
-                    if (typeof d.aiChatEnabled === "boolean") {
-                        cookie.set("_aichat", d.aiChatEnabled ? "1" : "0", cookieOptions);
-                    }
-                } else {
-                    logout();
+        const protectedPath = window.location.pathname.startsWith("/atcportal") ||
+            window.location.pathname.startsWith("/admin");
+
+        axios.post(`${API_URL}/verifytoken`, {}, { withCredentials: true }).then((response) => {
+            const userData = response.data;
+            if (userData.status === "200") {
+                const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+                const cookieOptions = {
+                    expires: 200,
+                    secure: !isLocalhost,
+                    sameSite: "Strict",
+                    path: "/",
+                };
+                cookie.set("verifiedSession", true, cookieOptions);
+                const d = userData.data || {};
+                if (d.role) cookie.set("_role", d.role, cookieOptions);
+                if (d.companyCode) cookie.set("_companycode", d.companyCode, cookieOptions);
+                if (d.companyName) cookie.set("_companyname", d.companyName, cookieOptions);
+                if (d.accountStatus) cookie.set("_accountstatus", d.accountStatus, cookieOptions);
+                if (typeof d.aiChatEnabled === "boolean") {
+                    cookie.set("_aichat", d.aiChatEnabled ? "1" : "0", cookieOptions);
                 }
-            }).catch((error) => {
-                console.error("Token verification failed:", error);
+            } else if (protectedPath) {
                 logout();
-            });
-        } else {
-            clearCookie();
-        }
+            } else {
+                clearCookie();
+            }
+        }).catch((error) => {
+            if (protectedPath) {
+                logout();
+            } else {
+                clearCookie();
+            }
+        });
     }, []);
 
     return (

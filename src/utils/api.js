@@ -14,10 +14,7 @@ import { logout } from "./auth";
 axios.defaults.withCredentials = true;
 
 axios.interceptors.request.use((config) => {
-  const token = cookie.get("_rtok");
-  if (token && !config.headers.Authorization) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
+  config.withCredentials = true;
   return config;
 });
 
@@ -30,7 +27,7 @@ axios.interceptors.response.use(
     const onAdminPages = path.startsWith("/admin");
     const onAuthPages = path.startsWith("/login") || path.startsWith("/admin/login");
 
-    if (cookie.get("_rtok") && !onAdminPages && !onAuthPages) {
+    if (cookie.get("verifiedSession") && !onAdminPages && !onAuthPages) {
       const isSessionInvalid = status === 401;
       const isSuspended = status === 403 && !url.includes("/ai");
       if (isSessionInvalid || isSuspended) {

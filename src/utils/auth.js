@@ -1,4 +1,7 @@
+// HttpOnly-cookie authentication utility
+
 import cookie from 'js-cookie';
+import API_URL from '../config';
 
 export const isLoggedIn = () => {
   const isValid = cookie.get('verifiedSession');
@@ -7,10 +10,6 @@ export const isLoggedIn = () => {
   } else {
     return false;
   }
-};
-
-export const getToken = () => {
-  return cookie.get('_rtok');
 };
 
 // Get the current logged-in user's name from cookies
@@ -75,5 +74,11 @@ export const login = ({ age, name, email, tenant, redirectUrl = "/atcportal" }) 
 
 export const logout = (redirectUrl = "/login") => {
   clearCookie();
+  fetch(`${API_URL}/logout`, {
+    method: 'POST',
+    credentials: 'include',
+  }).catch(() => {});
   window.location.replace(redirectUrl);
 };
+
+export const getToken = () => null;

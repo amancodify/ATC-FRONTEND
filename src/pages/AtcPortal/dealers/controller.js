@@ -64,7 +64,11 @@ const ControllerSection = ({
 
     const isCurrentTab = (tab) => tab === currentTab;
 
-    const initials = loginName
+    const displayLoginName = typeof loginName === "string" && loginName.trim()
+        ? loginName.trim()
+        : "User";
+
+    const initials = displayLoginName
         .trim()
         .split(/\s+/)
         .map((w) => w[0])
@@ -105,7 +109,7 @@ const ControllerSection = ({
             <div className="sb-user" ref={ref}>
                 <div className="sb-avatar" aria-hidden="true">{initials}</div>
                 <div className="sb-usermeta">
-                    <div className="sb-username" title={loginName}>{loginName}</div>
+                    <div className="sb-username" title={displayLoginName}>{displayLoginName}</div>
                     <div className="sb-company" title={companyName}>{companyName}</div>
                 </div>
                 <button
@@ -120,7 +124,7 @@ const ControllerSection = ({
                 {showLogout && (
                     <div className="sb-menu" role="menu">
                         <div className="sb-menu-head">
-                            <div className="sb-menu-name">{loginName}</div>
+                            <div className="sb-menu-name">{displayLoginName}</div>
                             <div className="sb-menu-sub">{companyName}</div>
                         </div>
                         <button type="button" className="sb-menu-item" role="menuitem" onClick={() => logoutHandler()}>
