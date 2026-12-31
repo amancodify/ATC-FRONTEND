@@ -72,12 +72,16 @@ export const login = ({ age, name, email, tenant, redirectUrl = "/atcportal" }) 
   window.location.replace(redirectUrl);
 };
 
-export const logout = (redirectUrl = "/login") => {
+export const logout = async (redirectUrl = "/login") => {
   clearCookie();
-  fetch(`${API_URL}/logout`, {
-    method: 'POST',
-    credentials: 'include',
-  }).catch(() => {});
+  try {
+    await fetch(`${API_URL}/logout`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+  } catch (error) {
+    console.error('Could not confirm server logout:', error);
+  }
   window.location.replace(redirectUrl);
 };
 

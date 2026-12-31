@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import axios from "axios";
 import cookie from "js-cookie";
-import { logout, clearCookie } from "./utils/auth";
+import { logout } from "./utils/auth";
 import "./utils/api";
 import AtcNav from "./components/common/NavBar";
 import API_URL from "./config";
@@ -53,8 +53,11 @@ const Shell = () => {
 
 const App = () => {
     useEffect(() => {
-        const protectedPath = window.location.pathname.startsWith("/atcportal") ||
-            window.location.pathname.startsWith("/admin");
+        const pathname = window.location.pathname;
+        const protectedPath = pathname.startsWith("/atcportal") ||
+            (pathname.startsWith("/admin") && pathname !== "/admin/login");
+
+        if (!protectedPath) return;
 
         axios.post(`${API_URL}/verifytoken`, {}, { withCredentials: true }).then((response) => {
             const userData = response.data;
@@ -77,14 +80,10 @@ const App = () => {
                 }
             } else if (protectedPath) {
                 logout();
-            } else {
-                clearCookie();
             }
         }).catch((error) => {
             if (protectedPath) {
                 logout();
-            } else {
-                clearCookie();
             }
         });
     }, []);
